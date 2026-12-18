@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DevTerms" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <title>DevTerms</title>
+
+  <!-- Inline SVG App Icon for iOS Home Screen -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23007AFF'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='700' font-size='76' fill='white'%3E%7B%7D%3C/text%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-secondary: #F2F2F7;
+      --text-primary: #1C1C1E;
+      --text-secondary: #6C6C70;
+      --text-tertiary: #8E8E93;
+      --accent: #007AFF;
+      --accent-hover: #0062CC;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --border: rgba(60, 60, 67, 0.12);
+      --code-bg: #1E1E2E;
+      --code-text: #CDD6F4;
+      --danger: #FF3B30;
+      --success: #34C759;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    /* Sticky iOS Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      padding: calc(14px + var(--safe-top)) 16px 10px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 0.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+      background: var(--surface-secondary);
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+    }
+
+    /* Multiline Search Box */
+    .search-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 0.5px solid var(--border);
+    }
+
+    .search-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .search-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    .clear-btn {
+      background: #E5E5EA;
+      color: #636366;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 13px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    #queryInput {
+      width: 100%;
+      min-height: 62px;
+      max-height: 200px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 16px; /* Prevents iOS Safari zoom on focus */
+      line-height: 1.45;
+      color: var(--text-primary);
+      background: transparent;
+      padding: 2px 0;
+    }
+
+    #queryInput::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .search-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .search-btn {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .search-btn:active {
+      transform: scale(0.96);
+    }
+
+    .search-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Category Pills */
+    .pills-wrap {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 2px 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pills-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      flex: 0 0 auto;
+      border: 0.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    /* API Key Banner */
+    .api-banner {
+      margin-top: 10px;
+      background: #FFF9E6;
+      border: 1px solid #FFE082;
+      color: #7A5600;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .api-banner.visible {
+      display: flex;
+    }
+
+    .api-banner button {
+      flex-shrink: 0;
+      background: #7A5600;
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Status / Error */
+    .error-box {
+      display: none;
+      margin-top: 12px;
+      background: #FFF2F2;
+      border: 1px solid #FFCCC7;
+      color: #B91C1C;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    /* Loading Skeleton */
+    .skeleton-card {
+      display: none;
+      margin-top: 14px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 0.5px solid var(--border);
+    }
+
+    .skeleton-card.visible {
+      display: block;
+    }
+
+    .skel-line {
+      height: 14px;
+      border-radius: 7px;
+      background: linear-gradient(90deg, #ECECF1 25%, #F7F7FA 50%, #ECECF1 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      margin-bottom: 12px;
+    }
+
+    .skel-line.title { height: 24px; width: 65%; }
+    .skel-line.short { width: 40%; }
+    .skel-line.block { height: 86px; border-radius: 12px; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+      margin-top: 14px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      border: 0.5px solid var(--border);
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .category-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+    }
+
+    .result-subtitle {
+      margin: 4px 0 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+      margin: 18px 0 8px;
+    }
+
+    .callout-box {
+      background: var(--surface-secondary);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+    }
+
+    .code-wrapper {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      color: #A6ADC8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .copy-code-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .key-points {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .key-points li {
+      background: var(--surface-secondary);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .key-points li strong {
+      color: var(--text-primary);
+    }
+
+    /* Tag Chips & Filename Preview */
+    .meta-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .filename-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .filename-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-secondary);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tag-chip.specific {
+      background: #E8F1FF;
+      color: #0055B8;
+    }
+
+    .tag-chip.parent {
+      background: #EFEAF8;
+      color: #5B21B6;
+    }
+
+    .md-preview-toggle {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .md-preview-box {
+      display: none;
+      margin-top: 8px;
+      background: #1C1C1E;
+      color: #E5E5EA;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .md-preview-box.visible {
+      display: block;
+    }
+
+    /* Quick Examples on Empty State */
+    .empty-state {
+      margin-top: 18px;
+      text-align: center;
+      padding: 20px 12px;
+    }
+
+    .empty-state p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sample-chip {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 8px 13px;
+      font-size: 13px;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Sticky Bottom Export Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: rgba(242, 242, 247, 0.92);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--border);
+      padding: 10px 16px calc(10px + var(--safe-bottom));
+      display: none;
+    }
+
+    .bottom-bar.visible {
+      display: block;
+    }
+
+    .bottom-bar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary-export {
+      flex: 1;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-primary-export:active {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary-copy {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modal Sheet (Settings & History) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(24px + var(--safe-bottom));
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-sheet-btn {
+      background: var(--surface-secondary);
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-size: 16px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: inherit;
+      background: var(--surface-secondary);
+      color: var(--text-primary);
+    }
+
+    .field-help {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .field-help a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .save-settings-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--surface-secondary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-item-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .history-item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>DevTerms</h1>
+        <p>SE, Java, Concurrency, System Design, Spring, DSA</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="historyBtn" aria-label="History" title="History">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Multiline Search Card -->
+    <div class="search-card">
+      <div class="search-top-row">
+        <span class="search-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          Multiline Term or Phrase Search
+        </span>
+        <button class="clear-btn" id="clearBtn" aria-label="Clear">&times;</button>
+      </div>
+
+      <textarea
+        id="queryInput"
+        rows="2"
+        placeholder="e.g. How does the volatile keyword ensure memory visibility in Java concurrency, and how does it differ from synchronized?"
+      ></textarea>
+
+      <div class="search-footer">
+        <span class="hint-text" id="topicHint">Topic: All</span>
+        <button class="search-btn" id="searchBtn">
+          <span>Explain</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="pills-wrap" id="categoryPills">
+      <button class="pill active" data-topic="All">All</button>
+      <button class="pill" data-topic="Java Concurrency">Java Concurrency</button>
+      <button class="pill" data-topic="Java">Java</button>
+      <button class="pill" data-topic="System Design">System Design</button>
+      <button class="pill" data-topic="Spring">Spring</button>
+      <button class="pill" data-topic="Databases">Databases</button>
+      <button class="pill" data-topic="Distributed Systems">Distributed Systems</button>
+      <button class="pill" data-topic="DSA">DSA</button>
+      <button class="pill" data-topic="Software Engineering">Software Engineering</button>
+    </div>
+
+    <!-- Missing API Key Notice -->
+    <div class="api-banner" id="apiBanner">
+      <span>Add your Gemini API key in Settings to run live searches.</span>
+      <button id="openSettingsFromBanner">Set Key</button>
+    </div>
+
+    <!-- Error Display -->
+    <div class="error-box" id="errorBox"></div>
+
+    <!-- Loading Skeleton -->
+    <div class="skeleton-card" id="skeletonCard">
+      <div class="skel-line short"></div>
+      <div class="skel-line title"></div>
+      <div class="skel-line block"></div>
+      <div class="skel-line"></div>
+      <div class="skel-line short"></div>
+      <div class="skel-line block"></div>
+    </div>
+
+    <!-- Result Card -->
+    <article class="result-card" id="resultCard">
+      <span class="category-badge" id="resCategory"></span>
+      <h2 class="result-title" id="resTitle"></h2>
+      <p class="result-subtitle" id="resSubtitle"></p>
+
+      <div class="section-heading">Meaning</div>
+      <div class="callout-box" id="resMeaning"></div>
+
+      <div class="section-heading">Context &amp; Trade-offs</div>
+      <div class="callout-box" id="resContext"></div>
+
+      <div class="section-heading">Code / Concrete Example</div>
+      <div class="code-wrapper">
+        <div class="code-header">
+          <span id="resCodeLang">java</span>
+          <button class="copy-code-btn" id="copyCodeBtn">Copy</button>
+        </div>
+        <pre><code id="resCode"></code></pre>
+      </div>
+
+      <div class="section-heading">Key Points</div>
+      <ul class="key-points" id="resKeyPoints"></ul>
+
+      <div class="meta-footer">
+        <div class="filename-row">
+          <span>Markdown file</span>
+          <span class="filename-code" id="resFilename"></span>
+        </div>
+        <div class="tags-list" id="resTags"></div>
+        <button class="md-preview-toggle" id="toggleMdPreview">Preview Markdown</button>
+        <div class="md-preview-box" id="mdPreviewBox"></div>
+      </div>
+    </article>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+      <p>Try a concept or paste a full interview question:</p>
+      <div class="sample-chips">
+        <button class="sample-chip" data-q="How does the volatile keyword ensure memory visibility in Java concurrency, and how does it differ from synchronized?">volatile vs synchronized</button>
+        <button class="sample-chip" data-q="Optimistic locking vs pessimistic locking in PostgreSQL and JPA">Optimistic vs Pessimistic Locking</button>
+        <button class="sample-chip" data-q="How does Spring @Transactional propagation REQUIRES_NEW work with database connections?">Spring @Transactional REQUIRES_NEW</button>
+        <button class="sample-chip" data-q="Consistent hashing with virtual nodes in distributed systems">Consistent Hashing</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Export Bar -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-bar-inner">
+      <button class="btn-primary-export" id="exportMdBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+          <polyline points="16 6 12 2 8 6"></polyline>
+          <line x1="12" y1="2" x2="12" y2="15"></line>
+        </svg>
+        <span>Export to Markdown (.md)</span>
+      </button>
+      <button class="btn-secondary-copy" id="copyMdBtn">Copy MD</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2>Settings</h2>
+        <button class="close-sheet-btn" data-close="settingsModal">&times;</button>
+      </div>
+      <div class="field-group">
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+        <p class="field-help">
+          Stored only in your browser's localStorage. Get a key at
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+        </p>
+      </div>
+      <div class="field-group">
+        <label for="modelSelect">Model</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Recommended)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (Deeper Reasoning)</option>
+        </select>
+      </div>
+      <button class="save-settings-btn" id="saveSettingsBtn">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2>Recent Lookups</h2>
+        <button class="close-sheet-btn" data-close="historyModal">&times;</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ALLOWED_PARENT_TAGS = [
+      'java', 'spring', 'concurrency', 'databases', 'distributed-systems',
+      'system-design', 'microservices', 'messaging', 'data-engineering',
+      'search', 'machine-learning', 'networking', 'software-design',
+      'data-encoding', 'devops', 'testing', 'security', 'data-structures',
+      'algorithms', 'methodologies', 'career', 'health', 'interviews'
+    ];
+
+    const KNOWN_COMPANY_TAGS = [
+      'cinarra', 'codurance', 'edreams', 'fx-trading', 'inditex',
+      'oracle-interview', 'parser', 'qualifyze', 'revolut', 'sporty-group',
+      'surfe', 'the-agile-monkeys', 'weekendesk'
+    ];
+
+    const STORAGE_KEYS = {
+      apiKey: 'devterms_gemini_api_key',
+      model: 'devterms_gemini_model',
+      history: 'devterms_history_v1'
+    };
+
+    let selectedTopic = 'All';
+    let currentEntry = null;
+
+    // DOM refs
+    const queryInput = document.getElementById('queryInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const searchBtn = document.getElementById('searchBtn');
+    const topicHint = document.getElementById('topicHint');
+    const apiBanner = document.getElementById('apiBanner');
+    const errorBox = document.getElementById('errorBox');
+    const skeletonCard = document.getElementById('skeletonCard');
+    const resultCard = document.getElementById('resultCard');
+    const emptyState = document.getElementById('emptyState');
+    const bottomBar = document.getElementById('bottomBar');
+    const mdPreviewBox = document.getElementById('mdPreviewBox');
+    const toggleMdPreview = document.getElementById('toggleMdPreview');
+    const toastEl = document.getElementById('toast');
+
+    // Helpers
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function autoResizeTextarea() {
+      queryInput.style.height = 'auto';
+      queryInput.style.height = Math.min(queryInput.scrollHeight, 200) + 'px';
+      clearBtn.classList.toggle('visible', queryInput.value.trim().length > 0);
+    }
+
+    function sanitizeKebab(str) {
+      return String(str || 'devterm-note')
+        .toLowerCase()
+        .replace(/\.md$/i, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'devterm-note';
+    }
+
+    function normalizeTag(tag) {
+      return String(tag || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function getApiKey() {
+      return localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+    }
+
+    function getModel() {
+      return localStorage.getItem(STORAGE_KEYS.model) || 'gemini-2.5-flash';
+    }
+
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToHistory(entry) {
+      const history = getHistory().filter(item => item.filename !== entry.filename);
+      history.unshift(entry);
+      localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(history.slice(0, 30)));
+    }
+
+    function refreshApiBanner() {
+      apiBanner.classList.toggle('visible', !getApiKey());
+    }
+
+    // Build Markdown strictly following your global MD rules
+    function buildMarkdown(entry) {
+      const FENCE = '\x60\x60\x60';
+      const specificTags = [...new Set((entry.specificTags || []).map(normalizeTag).filter(Boolean))];
+      const parentTags = [...new Set((entry.parentTags || []).map(normalizeTag).filter(Boolean))]
+        .filter(t => !specificTags.includes(t));
+
+      const allTags = [...specificTags, ...parentTags];
+      const newParentTags = parentTags.filter(t => !ALLOWED_PARENT_TAGS.includes(t));
+
+      const lines = [];
+      lines.push('---');
+      lines.push('tags:');
+      allTags.forEach(tag => lines.push(`  - ${tag}`));
+      lines.push('---');
+      lines.push('');
+
+      if (newParentTags.length > 0) {
+        newParentTags.forEach(tag => {
+          lines.push(`> [!warning] New parent tag: \`${tag}\` — add it to Tags/parent-tags.md`);
+        });
+        lines.push('');
+      }
+
+      lines.push(`# ${entry.title}`);
+      if (entry.subtitle) {
+        lines.push('');
+        lines.push(`*${entry.subtitle}*`);
+      }
+
+      lines.push('');
+      lines.push('## Meaning');
+      lines.push('');
+      lines.push(entry.meaning);
+
+      lines.push('');
+      lines.push('## Context & Trade-offs');
+      lines.push('');
+      lines.push(entry.context);
+
+      if (entry.codeExample && entry.codeExample.code) {
+        lines.push('');
+        lines.push('## Example');
+        lines.push('');
+        lines.push(`${FENCE}${entry.codeExample.language || 'java'}`);
+        lines.push(entry.codeExample.code);
+        lines.push(FENCE);
+      }
+
+      if (Array.isArray(entry.keyPoints) && entry.keyPoints.length > 0) {
+        lines.push('');
+        lines.push('## Key Points');
+        lines.push('');
+        entry.keyPoints.forEach(kp => {
+          lines.push(`- **${kp.label}:** ${kp.detail}`);
+        });
+      }
+
+      lines.push('');
+      lines.push(`${FENCE}button`);
+      lines.push('name Mark as reviewed');
+      lines.push('type command');
+      lines.push('action Templater: Insert reviewed');
+      lines.push(FENCE);
+
+      return lines.join('\n');
+    }
+
+    function renderEntry(entry) {
+      currentEntry = entry;
+      emptyState.style.display = 'none';
+      errorBox.classList.remove('visible');
+      skeletonCard.classList.remove('visible');
+
+      document.getElementById('resCategory').textContent = entry.category || 'Software Engineering';
+      document.getElementById('resTitle').textContent = entry.title;
+      document.getElementById('resSubtitle').textContent = entry.subtitle || '';
+      document.getElementById('resMeaning').textContent = entry.meaning;
+      document.getElementById('resContext').textContent = entry.context;
+      document.getElementById('resCodeLang').textContent = entry.codeExample?.language || 'text';
+      document.getElementById('resCode').textContent = entry.codeExample?.code || '';
+
+      const kpList = document.getElementById('resKeyPoints');
+      kpList.innerHTML = '';
+      (entry.keyPoints || []).forEach(kp => {
+        const li = document.createElement('li');
+        const strong = document.createElement('strong');
+        strong.textContent = kp.label + ': ';
+        li.appendChild(strong);
+        li.appendChild(document.createTextNode(kp.detail));
+        kpList.appendChild(li);
+      });
+
+      const filename = sanitizeKebab(entry.filename || entry.title) + '.md';
+      entry.filename = filename;
+      document.getElementById('resFilename').textContent = filename;
+
+      const tagsEl = document.getElementById('resTags');
+      tagsEl.innerHTML = '';
+      const specSet = new Set((entry.specificTags || []).map(normalizeTag).filter(Boolean));
+      const parentSet = new Set((entry.parentTags || []).map(normalizeTag).filter(Boolean));
+
+      specSet.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'tag-chip specific';
+        span.textContent = '#' + t;
+        tagsEl.appendChild(span);
+      });
+
+      parentSet.forEach(t => {
+        if (specSet.has(t)) return;
+        const span = document.createElement('span');
+        span.className = 'tag-chip parent';
+        span.textContent = '#' + t;
+        tagsEl.appendChild(span);
+      });
+
+      mdPreviewBox.textContent = buildMarkdown(entry);
+      mdPreviewBox.classList.remove('visible');
+      toggleMdPreview.textContent = 'Preview Markdown';
+
+      resultCard.classList.add('visible');
+      bottomBar.classList.add('visible');
+    }
+
+    async function runSearch(rawQuery) {
+      const query = (rawQuery ?? queryInput.value).trim();
+      if (!query) {
+        showToast('Enter a term or phrase first');
+        return;
+      }
+
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        openModal('settingsModal');
+        showToast('Please enter your Gemini API key');
+        return;
+      }
+
+      errorBox.classList.remove('visible');
+      resultCard.classList.remove('visible');
+      bottomBar.classList.remove('visible');
+      emptyState.style.display = 'none';
+      skeletonCard.classList.add('visible');
+      searchBtn.disabled = true;
+
+      const systemPrompt = `You are a senior software engineering mentor explaining technical terms, phrases, and architecture questions (Java, Java Concurrency, Spring, System Design, Databases, Distributed Systems, DSA, Software Engineering) with first-principles clarity and concrete engineering depth.
+
+Return ONLY a valid JSON object matching this exact schema:
+{
+  "title": "Concise, clear title of the concept",
+  "subtitle": "Short framing subtitle (1 line)",
+  "category": "Primary topic label (e.g. Java Concurrency, System Design, Spring)",
+  "meaning": "Clear, first-principles explanation of what it means and how it works under the hood.",
+  "context": "Real-world engineering context, trade-offs, when to use it vs alternatives, and common production pitfalls.",
+  "codeExample": {
+    "language": "java or sql or yaml or pseudocode",
+    "code": "Concise, realistic, runnable-style code or architecture example"
+  },
+  "keyPoints": [
+    { "label": "Short characteristic name", "detail": "Concrete takeaway or edge case" }
+  ],
+  "filename": "kebab-case-filename.md",
+  "specificTags": ["2 to 6 lowercase kebab-case tags explicitly covered in the explanation"],
+  "parentTags": ["1 or more broad domain tags from the allowed list"]
+}
+
+Strict tagging & filename rules:
+1. filename: lowercase kebab-case ending in .md (no spaces or underscores).
+2. specificTags (2-6): ONLY concepts explicitly covered in the explanation (not passing mentions, never generalize—e.g. if pgbouncer is explained, use "pgbouncer", not "connection-pooling"). Prefer singular forms (e.g. "thread-pool", "websocket"). If tied to a specific company interview, include the company tag (reuse: ${KNOWN_COMPANY_TAGS.join(', ')}).
+3. parentTags (1+): Choose from ONLY this list whenever possible: ${ALLOWED_PARENT_TAGS.join(', ')}. Each parent must be backed by the content. Do NOT repeat a tag already in specificTags. If the question is interview prep, include "interviews" plus its topic parent(s). Only invent a new parent tag if none in the list fit.`;
+
+      const userPrompt = selectedTopic === 'All'
+        ? `Explain: ${query}`
+        : `Topic focus: ${selectedTopic}\nExplain: ${query}`;
+
+      try {
+        const model = getModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              temperature: 0.3,
+              responseMimeType: 'application/json'
+            }
+          })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data?.error?.message || `API error (${resp.status})`);
+        }
+
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+          throw new Error('Empty response from Gemini API.');
+        }
+
+        const parsed = JSON.parse(text);
+        parsed.query = query;
+        parsed.savedAt = new Date().toISOString();
+
+        renderEntry(parsed);
+        saveToHistory(parsed);
+      } catch (err) {
+        skeletonCard.classList.remove('visible');
+        errorBox.textContent = `Could not generate explanation: ${err.message}`;
+        errorBox.classList.add('visible');
+      } finally {
+        searchBtn.disabled = false;
+      }
+    }
+
+    async function exportMarkdown() {
+      if (!currentEntry) return;
+      const md = buildMarkdown(currentEntry);
+      const filename = currentEntry.filename || (sanitizeKebab(currentEntry.title) + '.md');
+      const file = new File([md], filename, { type: 'text/markdown;charset=utf-8' });
+
+      // Prefer native iOS Share Sheet when available (lets you save directly to Files or Obsidian)
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: currentEntry.title
+          });
+          showToast(`Shared ${filename}`);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback: standard file download
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    function openModal(id) {
+      if (id === 'settingsModal') {
+        document.getElementById('apiKeyInput').value = getApiKey();
+        document.getElementById('modelSelect').value = getModel();
+      } else if (id === 'historyModal') {
+        renderHistoryList();
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById('historyList');
+      const history = getHistory();
+      list.innerHTML = '';
+
+      if (history.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-secondary);font-size:14px;margin:8px 0;">No saved lookups yet.</p>';
+        return;
+      }
+
+      history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div>
+            <div class="history-item-title"></div>
+            <div class="history-item-sub"></div>
+          </div>
+          <span style="color:var(--text-tertiary);font-size:18px;">&rsaquo;</span>
+        `;
+        div.querySelector('.history-item-title').textContent = item.title;
+        div.querySelector('.history-item-sub').textContent = `${item.category || 'SE'} · ${item.filename}`;
+        div.addEventListener('click', () => {
+          queryInput.value = item.query || item.title;
+          autoResizeTextarea();
+          renderEntry(item);
+          closeModal('historyModal');
+        });
+        list.appendChild(div);
+      });
+    }
+
+    // Event listeners
+    queryInput.addEventListener('input', autoResizeTextarea);
+    queryInput.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runSearch();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      queryInput.value = '';
+      autoResizeTextarea();
+      queryInput.focus();
+    });
+
+    searchBtn.addEventListener('click', () => runSearch());
+
+    document.getElementById('categoryPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      selectedTopic = btn.dataset.topic;
+      topicHint.textContent = `Topic: ${selectedTopic}`;
+    });
+
+    document.querySelectorAll('.sample-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        queryInput.value = chip.dataset.q;
+        autoResizeTextarea();
+        runSearch(chip.dataset.q);
+      });
+    });
+
+    document.getElementById('copyCodeBtn').addEventListener('click', async () => {
+      const code = document.getElementById('resCode').textContent;
+      await navigator.clipboard.writeText(code);
+      showToast('Code copied');
+    });
+
+    toggleMdPreview.addEventListener('click', () => {
+      const isOpen = mdPreviewBox.classList.toggle('visible');
+      toggleMdPreview.textContent = isOpen ? 'Hide Markdown Preview' : 'Preview Markdown';
+    });
+
+    document.getElementById('exportMdBtn').addEventListener('click', exportMarkdown);
+
+    document.getElementById('copyMdBtn').addEventListener('click', async () => {
+      if (!currentEntry) return;
+      await navigator.clipboard.writeText(buildMarkdown(currentEntry));
+      showToast('Markdown copied to clipboard');
+    });
+
+    document.getElementById('settingsBtn').addEventListener('click', () => openModal('settingsModal'));
+    document.getElementById('openSettingsFromBanner').addEventListener('click', () => openModal('settingsModal'));
+    document.getElementById('historyBtn').addEventListener('click', () => openModal('historyModal'));
+
+    document.querySelectorAll('.close-sheet-btn').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      const model = document.getElementById('modelSelect').value;
+      localStorage.setItem(STORAGE_KEYS.apiKey, key);
+      localStorage.setItem(STORAGE_KEYS.model, model);
+      refreshApiBanner();
+      closeModal('settingsModal');
+      showToast('Settings saved');
+    });
+
+    // Init
+    refreshApiBanner();
+    autoResizeTextarea();
+  </script>
+</body>
+</html>
